@@ -37,6 +37,9 @@ laptop and, where noted, an RTX 5090.
   randomly beyond ~1 m (not correctable).
 - Everything is open source:
   [github.com/timfmartin/egohand-live](https://github.com/timfmartin/egohand-live).
+- **Update, 2 December 2026:** the camera now stands in for the headset's hand tracking in Isaac
+  Lab's own teleoperation. GR1T2 and Unitree G1 pick-and-place run live on one laptop
+  ([details](#update-in-place-of-the-headsets-hand-tracking)).
 
 ## Why a camera instead of a headset
 
@@ -314,30 +317,47 @@ sessions is in the public repository; the replay and capture tooling below isn't
 
 ## Limitations
 
-- **Monocular depth:** calibrated to a few percent, but estimated, not measured. With a D405,
-  fusing its depth sensor would give an absolute wrist distance.
+- **Monocular depth:** calibrated to a few percent, but estimated, not measured, and one hand can
+  sit a few centimetres off the other. With a D405, fusing its depth sensor would give an absolute
+  wrist distance.
 - **A monitor** instead of an immersive view, and no haptics.
 - **The viewpoint matters:** the camera has to look over your shoulders.
 
+## Update: in place of the headset's hand tracking
+
+_2 December 2026._ Isaac Teleop lets device plugins replace the headset's hands: NVIDIA's Manus
+glove plugin pushes OpenXR hand joints into the CloudXR runtime through a "push device" extension,
+and everything downstream uses them instead of the headset's. `egohand-live openxr-push` now does
+the same with the camera's 26 joints. No headset or XR client is attached; the runtime runs with a
+small profile that enables push devices. Isaac Lab's stock teleoperation script then drives its
+hand-driven tasks unchanged, on a monitor.
+
+- **Tasks:** GR1T2 and Unitree G1 pick-and-place work live with the D405, tracking and Isaac Lab
+  on one laptop. The other hand-driven tasks (nut-pour, exhaust-pipe, Galbot stacking) use the
+  same pipeline but are untested. Controller-driven tasks do not work: the plugin replaces hand
+  tracking only.
+- **First person:** the view sits in the robot's head, as in the Vision Pro demos, widened to a
+  100° field of view. Kit's default of about 60° showed too little of the table.
+- **Desk on the table:** a hand resting on the real desk puts the robot's palm on the simulated
+  table. That took an accurate desk plane from a printed ChArUco board (on a white desk the D405's
+  depth finds too little texture) and a per-hand height correction: monocular depth put my right
+  hand about 3.6 cm lower than my left.
+- **Robustness:** a hand counts as lost after 0.25 s without fresh data, and the plugin
+  reconnects by itself when Isaac Lab restarts.
+- **Speed:** on the laptop the humanoid tasks run at 0.2–0.3× real time (Pink IK and physics), so
+  the robot lags fast hand motion. A demo clip will come from a desktop RTX 5090.
+
+> **Status:** working and documented in the repository's
+> [Isaac Teleop guide](https://github.com/timfmartin/egohand-live/blob/main/docs/isaac_teleop.md).
+> NVIDIA does not document push devices without a headset, so a runtime update could change this.
+{: .block-tip }
+
 ## What's next
-
-### A drop-in for the headset's hand tracking
-
-Isaac Teleop already lets device plugins replace the headset's hands: NVIDIA's Manus glove
-plugin pushes OpenXR hand joints into the CloudXR runtime through a "push device" extension, and
-every consumer downstream sees them instead of the headset's. A camera plugin can do the same
-with all 26 joints, without any headset or XR client attached. Isaac Lab's hand-driven tasks
-(GR1T2 pick-and-place, nut-pour, exhaust-pipe; Unitree G1 with Inspire hands; Galbot stacking)
-would then run unchanged on a monitor. Controller-driven tasks would not: the plugin replaces
-hand tracking only.
-
-> **Status:** to be confirmed with a spike. Push devices with no headset attached are not
-> documented by NVIDIA.
-{: .block-warning }
 
 ### Data collection for robot learning
 
-The demo recording is there; LeRobot export and GR00T-Mimic augmentation are next.
+The demo recording is there. Next: demonstrations recorded through Isaac Lab's `record_demos.py`
+with the camera's hands, LeRobot export and GR00T-Mimic augmentation.
 
 ## Credits
 

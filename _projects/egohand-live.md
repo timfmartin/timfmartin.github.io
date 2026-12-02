@@ -21,8 +21,10 @@ laptop, about 65 ms from camera to robot hand.
   board.
 - **Robots:** Sharpa Wave hands over a desk of SimReady props, the same hands on a Franka FR3 Duo,
   and an Isaac Lab driver for gripper tasks that records demonstrations for robot learning.
-- **Next:** an Isaac Teleop plugin so Isaac Lab's hand-driven tasks run unchanged with the camera.
-  The hand injection already works with no headset attached.
+- **In place of the headset in Isaac Lab:** a plugin feeds the camera's hands to Isaac Teleop the
+  way NVIDIA's glove plugin does, so Isaac Lab's own teleoperation runs unchanged with no headset.
+  GR1T2 and Unitree G1 pick-and-place work live, in first person from the robot's head.
+- **Next:** a demo clip from a desktop RTX 5090, and demonstrations recorded through Isaac Lab.
 
 <div class="row mt-3">
   <div class="col-sm mt-3 mt-md-0">
