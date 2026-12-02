@@ -106,3 +106,6 @@ jobs:
         uses: JamesIves/github-pages-deploy-action@v4
         with:
           folder: _site
+          # commit as the no-reply address: the default is the pusher's account email
+          git-config-name: Tim Martin
+          git-config-email: 348464711+timfmartin@users.noreply.github.com
